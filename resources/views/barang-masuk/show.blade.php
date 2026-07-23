@@ -45,7 +45,7 @@
                 </div>
 
                 <h6 class="font-weight-bold text-secondary mb-2" style="font-size: 13px;">Rincian Barang:</h6>
-                <div class="table-responsive">
+                <div class="table-responsive mb-3">
                     <table class="table table-hover align-middle mb-0">
                         <thead style="background-color: #fafafa; border-bottom: 1px solid #f0f0f0;">
                             <tr>
@@ -60,6 +60,16 @@
                         <tbody id="detail_container_items">
                         </tbody>
                     </table>
+                </div>
+
+                <!-- Section Foto Struk / Bukti Pembelian -->
+                <div id="detail_foto_struk_container" class="mt-3 p-3 bg-light" style="border-radius: 8px; display: none;">
+                    <h6 class="font-weight-bold text-secondary mb-2" style="font-size: 13px;"><i class="fas fa-receipt mr-1 text-primary"></i>Foto Struk / Bukti Belanja:</h6>
+                    <div class="text-center">
+                        <a id="detail_foto_struk_link" href="#" target="_blank" title="Klik untuk memperbesar">
+                            <img id="detail_foto_struk_img" src="" alt="Foto Struk" class="img-fluid rounded border shadow-sm" style="max-height: 250px;">
+                        </a>
+                    </div>
                 </div>
             </div>
             <div class="modal-footer border-0 pt-0 pr-4 pb-4">

@@ -93,7 +93,14 @@
                         <tbody>
                             @foreach($transaksis as $t)
                             <tr>
-                                <td class="pl-4 font-weight-bold text-dark">{{ $t->no_faktur }}</td>
+                                <td class="pl-4 font-weight-bold text-dark">
+                                    {{ $t->no_faktur }}
+                                    @if($t->foto_struk)
+                                        <a href="{{ asset($t->foto_struk) }}" target="_blank" class="badge badge-info ml-1" title="Lihat Foto Struk / Nota">
+                                            <i class="fas fa-paperclip"></i> Struk
+                                        </a>
+                                    @endif
+                                </td>
                                 <td>
                                     {{ \Carbon\Carbon::parse($t->tgl_faktur)->format('d M Y') }}
                                 </td>
@@ -190,7 +197,7 @@
                             <span aria-hidden="true">&times;</span>
                         </button>
                     </div>
-                    <form id="formVerifikasiTerima" method="POST">
+                    <form id="formVerifikasiTerima" method="POST" enctype="multipart/form-data">
                         @csrf
                         @method('PATCH')
                         <input type="hidden" name="status" value="Diterima">
@@ -209,6 +216,15 @@
                                         </div>
                                     </div>
                                 </div>
+                            </div>
+
+                            <!-- Upload Foto Struk / Bukti Belanja saat barang diterima -->
+                            <div class="form-group mb-3 p-3 bg-light" style="border-radius: 8px; border: 1px dashed #ced4da;">
+                                <label for="verifikasi_foto_struk" class="font-weight-bold text-secondary d-block" style="font-size: 13px;">
+                                    <i class="fas fa-camera text-primary mr-1"></i> Upload Foto Struk / Nota Belanja (Saat Barang Diterima)
+                                </label>
+                                <input type="file" class="form-control-file" id="verifikasi_foto_struk" name="foto_struk" accept="image/*">
+                                <small class="text-muted d-block mt-1">Format: JPG, PNG, WEBP (Maksimal 4MB)</small>
                             </div>
 
                             <label class="font-weight-bold text-secondary mb-2" style="font-size: 13px;">
@@ -478,6 +494,22 @@
                             document.getElementById('detail_tgl_faktur').textContent = data.tgl_faktur;
                             document.getElementById('detail_tgl_terima').textContent = data.tgl_terima;
                             document.getElementById('detail_total_belanja').textContent = 'Rp ' + (parseFloat(data.total_belanja) || 0).toLocaleString('id-ID');
+
+                            // Foto Struk Preview
+                            const fotoStrukContainer = document.getElementById('detail_foto_struk_container');
+                            const fotoStrukImg = document.getElementById('detail_foto_struk_img');
+                            const fotoStrukLink = document.getElementById('detail_foto_struk_link');
+
+                            if (data.foto_struk) {
+                                const fullUrl = '/' + data.foto_struk;
+                                fotoStrukImg.src = fullUrl;
+                                fotoStrukLink.href = fullUrl;
+                                fotoStrukContainer.style.display = 'block';
+                            } else {
+                                fotoStrukContainer.style.display = 'none';
+                                fotoStrukImg.src = '';
+                                fotoStrukLink.href = '#';
+                            }
 
                             let statusBadge = '';
                             if (data.status === 'Diterima') {

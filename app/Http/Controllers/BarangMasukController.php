@@ -90,6 +90,7 @@ class BarangMasukController extends Controller
             'tgl_faktur' => 'required|date',
             'tgl_terima' => 'required|date',
             'status' => 'required|in:Draft,Diterima,Batal',
+            'foto_struk' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
             'items' => 'required|array|min:1',
             'items.*.id_barang' => 'required|exists:barangs,id_barang',
             'items.*.qty' => 'required|numeric|min:0.01',
@@ -102,6 +103,9 @@ class BarangMasukController extends Controller
             'tgl_faktur.required' => 'Tanggal Faktur wajib diisi.',
             'tgl_terima.required' => 'Tanggal Terima wajib diisi.',
             'status.required' => 'Status pembelian wajib dipilih.',
+            'foto_struk.image' => 'File foto struk harus berupa gambar.',
+            'foto_struk.mimes' => 'Format foto struk harus jpeg, png, jpg, atau webp.',
+            'foto_struk.max' => 'Ukuran foto struk maksimal 4 MB.',
             'items.required' => 'Minimal 1 barang harus dimasukkan ke dalam daftar pembelian.',
             'items.min' => 'Minimal 1 barang harus dimasukkan ke dalam daftar pembelian.',
             'items.*.id_barang.required' => 'Barang wajib dipilih.',
@@ -112,7 +116,15 @@ class BarangMasukController extends Controller
 
         $status = $request->input('status', 'Draft');
 
-        DB::transaction(function () use ($request, $status) {
+        $fotoStrukPath = null;
+        if ($request->hasFile('foto_struk')) {
+            $file = $request->file('foto_struk');
+            $filename = 'struk_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $file->move(public_path('uploads/struk'), $filename);
+            $fotoStrukPath = 'uploads/struk/' . $filename;
+        }
+
+        DB::transaction(function () use ($request, $status, $fotoStrukPath) {
             $totalBelanja = 0;
 
             $pembelian = Pembelian::create([
@@ -121,6 +133,7 @@ class BarangMasukController extends Controller
                 'tgl_faktur' => $request->tgl_faktur,
                 'tgl_terima' => $request->tgl_terima,
                 'status' => $status,
+                'foto_struk' => $fotoStrukPath,
                 'total_belanja' => 0,
             ]);
 
@@ -164,13 +177,25 @@ class BarangMasukController extends Controller
 
         $request->validate([
             'status' => 'required|in:Draft,Diterima,Batal',
+            'foto_struk' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
         ]);
 
         $pembelian = Pembelian::with('details.barang')->findOrFail($id);
         $oldStatus = $pembelian->status;
         $newStatus = $request->status;
 
-        if ($oldStatus === $newStatus && !$request->has('items')) {
+        $fotoStrukPath = $pembelian->foto_struk;
+        if ($request->hasFile('foto_struk')) {
+            if ($pembelian->foto_struk && file_exists(public_path($pembelian->foto_struk))) {
+                @unlink(public_path($pembelian->foto_struk));
+            }
+            $file = $request->file('foto_struk');
+            $filename = 'struk_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $file->move(public_path('uploads/struk'), $filename);
+            $fotoStrukPath = 'uploads/struk/' . $filename;
+        }
+
+        if ($oldStatus === $newStatus && !$request->has('items') && !$request->hasFile('foto_struk')) {
             return redirect()->route('barang-masuk.index');
         }
 
@@ -190,8 +215,11 @@ class BarangMasukController extends Controller
         $overReceived = [];
         $underReceived = [];
 
-        DB::transaction(function () use ($pembelian, $newStatus, $request, &$overReceived, &$underReceived) {
-            $pembelianData = ['status' => $newStatus];
+        DB::transaction(function () use ($pembelian, $newStatus, $request, $fotoStrukPath, &$overReceived, &$underReceived) {
+            $pembelianData = [
+                'status' => $newStatus,
+                'foto_struk' => $fotoStrukPath
+            ];
 
             if ($newStatus === 'Diterima') {
                 $totalBelanja = 0;
@@ -264,11 +292,23 @@ class BarangMasukController extends Controller
             'tgl_faktur' => 'required|date',
             'tgl_terima' => 'required|date',
             'status' => 'required|in:Draft,Diterima,Batal',
+            'foto_struk' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
             'items' => 'required|array|min:1',
             'items.*.id_barang' => 'required|exists:barangs,id_barang',
             'items.*.qty' => 'required|numeric|min:0.01',
             'items.*.harga' => 'required|numeric|min:0',
         ]);
+
+        $fotoStrukPath = $pembelian->foto_struk;
+        if ($request->hasFile('foto_struk')) {
+            if ($pembelian->foto_struk && file_exists(public_path($pembelian->foto_struk))) {
+                @unlink(public_path($pembelian->foto_struk));
+            }
+            $file = $request->file('foto_struk');
+            $filename = 'struk_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $file->move(public_path('uploads/struk'), $filename);
+            $fotoStrukPath = 'uploads/struk/' . $filename;
+        }
 
         if ($pembelian->status === 'Diterima') {
             foreach ($pembelian->details as $oldDetail) {
@@ -288,7 +328,7 @@ class BarangMasukController extends Controller
             }
         }
 
-        DB::transaction(function () use ($pembelian, $request) {
+        DB::transaction(function () use ($pembelian, $request, $fotoStrukPath) {
             $pembelian->details()->delete();
 
             $totalBelanja = 0;
@@ -303,8 +343,6 @@ class BarangMasukController extends Controller
                     'harga' => $item['harga'],
                     'subtotal' => $subtotal,
                 ]);
-
-
             }
 
             $pembelian->update([
@@ -313,6 +351,7 @@ class BarangMasukController extends Controller
                 'tgl_faktur' => $request->tgl_faktur,
                 'tgl_terima' => $request->tgl_terima,
                 'status' => $request->status,
+                'foto_struk' => $fotoStrukPath,
                 'total_belanja' => $totalBelanja,
             ]);
         });

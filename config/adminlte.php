@@ -190,7 +190,7 @@ return [
     'classes_content_header' => '',
     'classes_content' => '',
     'classes_sidebar' => 'sidebar-dark-primary elevation-4',
-    'classes_sidebar_nav' => '',
+    'classes_sidebar_nav' => 'nav-compact text-sm nav-flat',
     'classes_topnav' => 'navbar-white navbar-light',
     'classes_topnav_nav' => 'navbar-expand',
     'classes_topnav_container' => 'container',
@@ -329,7 +329,7 @@ return [
             'can' => 'admin-only',
         ],
 
-        ['header' => 'TRANSAKSI'],
+        ['header' => 'TRANSAKSI & KEUANGAN'],
         [
             'text' => 'Pembelian',
             'url' => 'barang-masuk',
@@ -339,6 +339,16 @@ return [
             'text' => 'Pengeluaran',
             'url' => 'barang-keluar',
             'icon' => 'fas fa-fw fa-dolly-flatbed',
+        ],
+        [
+            'text' => 'Kas Kecil',
+            'url' => 'kas-kecil',
+            'icon' => 'fas fa-fw fa-wallet',
+        ],
+        [
+            'text' => 'Data Limbah',
+            'url' => 'limbah',
+            'icon' => 'fas fa-fw fa-recycle',
         ],
 
         ['header' => 'LAPORAN'],

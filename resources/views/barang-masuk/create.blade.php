@@ -8,7 +8,7 @@
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
-            <form action="{{ route('barang-masuk.store') }}" method="POST" id="formTambahPembelian">
+            <form action="{{ route('barang-masuk.store') }}" method="POST" id="formTambahPembelian" enctype="multipart/form-data">
                 @csrf
                 <!-- Status default saat user menginput pertama kali adalah Draft -->
                 <input type="hidden" name="status" value="Draft">
@@ -19,7 +19,6 @@
                         <div class="form-group col-md-6">
                             <label for="no_faktur" class="font-weight-bold text-secondary" style="font-size: 13px;">No. Faktur (unik)</label>
                             <input type="text" class="form-control" id="no_faktur" name="no_faktur" value="{{ old('no_faktur') }}" placeholder="Masukkan No. Faktur" required style="border-radius: 8px;">
-
                         </div>
                         <div class="form-group col-md-6">
                             <label for="id_supplier_create" class="font-weight-bold text-secondary" style="font-size: 13px;">Supplier</label>
@@ -34,13 +33,17 @@
 
                     <!-- Header Form: Tanggal Faktur & Tanggal Terima -->
                     <div class="form-row">
-                        <div class="form-group col-md-6">
+                        <div class="form-group col-md-4">
                             <label for="tgl_faktur" class="font-weight-bold text-secondary" style="font-size: 13px;">Tanggal Faktur</label>
                             <input type="date" class="form-control" id="tgl_faktur" name="tgl_faktur" value="{{ date('Y-m-d') }}" required style="border-radius: 8px;">
                         </div>
-                        <div class="form-group col-md-6">
+                        <div class="form-group col-md-4">
                             <label for="tgl_terima" class="font-weight-bold text-secondary" style="font-size: 13px;">Tanggal Terima (rencana)</label>
                             <input type="date" class="form-control" id="tgl_terima" name="tgl_terima" value="{{ date('Y-m-d') }}" required style="border-radius: 8px;">
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label for="foto_struk_create" class="font-weight-bold text-secondary" style="font-size: 13px;">Foto Struk / Nota (Opsional)</label>
+                            <input type="file" class="form-control-file" id="foto_struk_create" name="foto_struk" accept="image/*" style="font-size: 13px;">
                         </div>
                     </div>
 

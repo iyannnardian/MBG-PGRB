@@ -10,6 +10,8 @@ use App\Http\Controllers\BarangMasukController;
 use App\Http\Controllers\BarangKeluarController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\LimbahController;
+use App\Http\Controllers\KasKecilController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -49,6 +51,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Kelola User (CRUD)
     Route::resource('users', UserController::class);
+
+    // Fitur Kelola Limbah
+    Route::get('limbah/export', [LimbahController::class, 'exportExcel'])->name('limbah.export');
+    Route::resource('limbah', LimbahController::class);
+
+    // Fitur Kas Kecil
+    Route::get('kas-kecil/export', [KasKecilController::class, 'exportExcel'])->name('kas-kecil.export');
+    Route::resource('kas-kecil', KasKecilController::class);
 });
 
 Route::middleware('auth')->group(function () {
